@@ -11,7 +11,7 @@ import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getSignedCookie, setSignedCookie } from 'hono/cookie';
 import { cors } from 'hono/cors';
-import { createMiddleware } from 'hono/factory';
+import { defineMiddleware } from 'hono/handler';
 import { secureHeaders } from 'hono/secure-headers';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import * as z from 'zod/mini';
@@ -109,7 +109,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
   // app's own origin or a configured one, and must be JSON. A cross-site form
   // cannot send application/json without a CORS preflight, which fails for
   // unknown origins.
-  const sameOriginJson = createMiddleware<Env>(async (c, next) => {
+  const sameOriginJson = defineMiddleware<Env>(async (c, next) => {
     if (c.req.method === 'POST') {
       const origin = c.req.header('Origin');
       if (origin && !isSameOrigin(c, origin) && !config.allowedOrigins.includes(origin)) {
@@ -132,7 +132,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
     }),
   );
 
-  const ipLimit = createMiddleware<Env>(async (c, next) => {
+  const ipLimit = defineMiddleware<Env>(async (c, next) => {
     if (!(await limiter.limit('api', deps.clientIp(c)))) {
       c.header('Retry-After', '60');
       return errorResponse(c, 429, 'rate_limited', 'Too many requests. Slow down a little.');
@@ -180,7 +180,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
     return c.json(state, 201);
   });
 
-  const requireSession = createMiddleware<Env>(async (c, next) => {
+  const requireSession = defineMiddleware<Env>(async (c, next) => {
     const playerId = await readPlayerId(c);
     if (!playerId) return errorResponse(c, 401, 'unauthorized', 'No valid session.');
     c.set('playerId', playerId);
