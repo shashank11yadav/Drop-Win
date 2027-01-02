@@ -57,6 +57,7 @@
     "fsevents": false
   },
   "overrides": {
-    "minimatch@^10": "11.0.4"
+    "minimatch@^10": "11.0.4",
+    "ws@8.23.1": "8.23.4"
   }
 }
